@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smiles Selections</title>
+<style>
+:root {
+  --bg:#050912; --panel:#09111d; --panel2:#0d1724; --line:#26384a;
+  --yellow:#ffd21c; --pink:#ff3f8e; --cyan:#36d8ff; --green:#69e36f;
+  --text:#f6f7fb; --muted:#9eafbf;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; color:var(--text);
+  font-family:Inter,Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(circle at 15% 0%,#182846 0,transparent 32%),
+    radial-gradient(circle at 92% 8%,#33102a 0,transparent 28%),
+    linear-gradient(180deg,#050912,#02050a 70%);
+}
+.app{max-width:1500px;margin:auto;padding:18px}
+.header{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:12px 4px 20px;border-bottom:1px solid #304050;
+}
+.brand{display:flex;align-items:center;gap:16px}
+.logo{
+  width:88px;height:88px;border-radius:50%;object-fit:cover;
+  box-shadow:0 0 25px #ffd21c88;border:3px solid var(--yellow);
+}
+.brand h1{margin:0;font-size:clamp(30px,5vw,68px);line-height:.9;font-style:italic;
+  text-transform:uppercase;color:var(--yellow);text-shadow:3px 3px 0 #6f3b00,0 0 20px #ffd21c55}
+.brand p{margin:8px 0 0;color:var(--pink);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.topnav{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.navpill{padding:10px 14px;border:1px solid #314256;border-radius:10px;background:#08101a;color:#d9e1eb;font-weight:800}
+.navpill.active{border-color:var(--pink);box-shadow:0 0 16px #ff3f8e55;color:#fff}
+
+.layout{display:grid;grid-template-columns:320px 1fr;gap:18px;margin-top:18px}
+.sidebar,.maincard,.recent,.api{
+  background:linear-gradient(180deg,#09111df7,#050b13f7);
+  border:1px solid #314255;border-radius:16px;
+  box-shadow:0 18px 60px #0008;
+}
+.sidebar{padding:18px;border-color:#8a6b00;box-shadow:0 0 18px #ffd21c22}
+.section-title{margin:0 0 14px;color:var(--yellow);font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.field{margin-bottom:14px}
+label{display:block;font-size:12px;color:var(--yellow);font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+select,input{width:100%;padding:12px 13px;background:#101925;color:#fff;border:1px solid #47586a;border-radius:9px}
+.decade-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.decade-btn,.quick-btn{
+  border:1px solid #455465;background:#111a25;color:#fff;border-radius:9px;padding:10px;font-weight:800;cursor:pointer
+}
+.decade-btn:hover,.quick-btn:hover{border-color:var(--pink);box-shadow:0 0 12px #ff3f8e44}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.primary{
+  width:100%;border:0;border-radius:10px;padding:15px 16px;font-size:16px;font-weight:1000;
+  background:linear-gradient(90deg,var(--pink),#d72f72);color:#fff;cursor:pointer;
+  box-shadow:0 0 22px #ff3f8e44;margin:4px 0 18px
+}
+.reset-link{float:right;color:var(--cyan);cursor:pointer;font-size:12px}
+
+.maincard{padding:20px;border-color:#8a6b00;box-shadow:0 0 20px #ffd21c1f}
+.pick-grid{display:grid;grid-template-columns:minmax(270px,390px) 1fr;gap:28px;align-items:center}
+.poster-wrap{position:relative}
+.poster{
+  aspect-ratio:2/3;border-radius:12px;border:1px solid #486071;overflow:hidden;
+  background:linear-gradient(145deg,#17263b,#080d16 60%,#33142c);
+  display:flex;align-items:center;justify-content:center;text-align:center;
+}
+.poster img{width:100%;height:100%;object-fit:cover;display:none}
+.fallback{padding:28px;font-size:clamp(28px,4vw,48px);font-weight:1000;text-transform:uppercase;line-height:1.02}
+.fallback small{display:block;font-size:14px;color:var(--cyan);margin-top:18px;letter-spacing:.18em}
+.ribbon{
+  display:inline-block;background:var(--yellow);color:#111;padding:9px 20px;border-radius:8px;
+  font-weight:1000;text-transform:uppercase;box-shadow:0 0 18px #ffd21c55;margin-bottom:15px
+}
+.title{font-size:clamp(38px,6vw,78px);line-height:.95;margin:0 0 10px;text-transform:uppercase}
+.year{font-size:28px;color:#cfd8e2;font-weight:800;margin-bottom:12px}
+.meta{color:#d8e0e9;font-size:17px;line-height:1.6}
+.rating{margin:15px 0;color:var(--yellow);font-weight:900;font-size:19px}
+.overview{color:#c4ced8;line-height:1.65;font-size:16px;min-height:52px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.badge{border:1px solid var(--cyan);color:var(--cyan);border-radius:999px;padding:7px 10px;font-size:12px;font-weight:800}
+.controls-row{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:12px;margin-top:22px}
+.ctrl{padding:14px;border-radius:10px;border:1px solid #3f5266;background:#0c1521;color:#fff;font-weight:1000;cursor:pointer}
+.ctrl.prev{border-color:var(--cyan);color:var(--cyan)}
+.ctrl.next{border-color:var(--pink);color:var(--pink)}
+.ctrl.random{background:var(--yellow);color:#111;border-color:var(--yellow);box-shadow:0 0 20px #ffd21c44}
+
+.recent{margin-top:18px;padding:16px}
+.recent-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.recent-strip{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:10px}
+.recent-card{background:#0e1722;border:1px solid #35485c;border-radius:10px;padding:8px;cursor:pointer;min-width:0}
+.recent-card:hover{border-color:var(--yellow)}
+.recent-thumb{aspect-ratio:2/3;background:#111d2a;border-radius:7px;overflow:hidden;margin-bottom:7px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px}
+.recent-thumb img{width:100%;height:100%;object-fit:cover}
+.recent-name{font-weight:900;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recent-year{font-size:11px;color:var(--muted);margin-top:3px}
+.count{text-align:center;color:var(--yellow);font-size:13px;margin:14px 0}
+.api{padding:14px;margin-top:18px}
+summary{cursor:pointer;color:var(--yellow);font-weight:900}
+.status{color:var(--muted);font-size:13px;margin-top:8px}
+.footer{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--yellow);border-top:1px solid #2b3d50;margin-top:18px;padding:15px 4px 0;font-size:13px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.sidebar{order:2}.pick-grid{grid-template-columns:1fr}.poster{max-width:360px;margin:auto}}
+@media(max-width:720px){.header{align-items:flex-start}.topnav{display:none}.recent-strip{grid-template-columns:repeat(3,1fr)}.controls-row{grid-template-columns:1fr}}
+@media(max-width:460px){.logo{width:64px;height:64px}.brand p{font-size:11px}.recent-strip{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="header">
+  <div class="brand">
+    <img class="logo" src="data:image/jpeg;base64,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" alt="Smiles logo">
+    <div><h1>Smiles Selections</h1><p>Your personal video store — thousands of quality picks</p></div>
+  </div>
+  <nav class="topnav">
+    <div class="navpill active">🍿 Pick Movie</div>
+    <div class="navpill">🎞 Shelves</div>
+    <div class="navpill">♡ Favourites</div>
+    <div class="navpill">✓ Seen It</div>
+  </nav>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <h3 class="section-title">🎛 Filters <span class="reset-link" id="resetFilters">Reset</span></h3>
+
+  <div class="field">
+    <label>Movie Library</label>
+    <select id="sourceMode">
+      <option value="smiles" selected>Smiles Curated — 542 guaranteed picks</option>
+      <option value="quality">Quality Selection — thousands via TMDb</option>
+      <option value="cult">Cult & B-Grade — expanded TMDb pool</option>
+      <option value="hits">Popular Hits — expanded TMDb pool</option>
+    </select>
+  </div>
+
+  <label>Decade</label>
+  <div class="decade-grid">
+    <button class="decade-btn" data-decade="all">All</button>
+    <button class="decade-btn" data-decade="1970">70s</button>
+    <button class="decade-btn" data-decade="1980">80s</button>
+    <button class="decade-btn" data-decade="1990">90s</button>
+    <button class="decade-btn" data-decade="2000">2000s</button>
+    <button class="decade-btn" data-decade="2010">2010s</button>
+    <button class="decade-btn" data-decade="2020">2020s</button>
+  </div>
+
+  <div class="field"><label>From year</label><select id="from"></select></div>
+  <div class="field"><label>To year</label><select id="to"></select></div>
+  <div class="field"><label>Genre</label><select id="genre"></select></div>
+  <div class="field"><label>Theme / Shelf</label><select id="tag"></select></div>
+
+  <button class="primary" id="pickSide">🎲 Pick Tonight's Movie</button>
+
+  <h3 class="section-title">⚡ Quick Shelves</h3>
+  <div class="quick-grid">
+    <button class="quick-btn" data-q="80horror">💀 80s Horror</button>
+    <button class="quick-btn" data-q="creature">🦖 Creatures</button>
+    <button class="quick-btn" data-q="scifi">🚀 Sci-Fi</button>
+    <button class="quick-btn" data-q="king">📚 Stephen King</button>
+    <button class="quick-btn" data-q="action">💥 Action</button>
+    <button class="quick-btn" data-q="teen">😎 80s Teen</button>
+    <button class="quick-btn" data-q="cult">📼 Cult Classics</button>
+    <button class="quick-btn" data-q="hidden">💎 Hidden Gems</button>
+  </div>
+</aside>
+
+<main>
+<section class="maincard">
+  <div class="pick-grid">
+    <div class="poster-wrap">
+      <div class="poster"><img id="poster" alt=""><div class="fallback" id="fallback">PRESS<br>PICK A MOVIE<small>SMILES SELECTIONS</small></div></div>
+    </div>
+    <div>
+      <div class="ribbon">Tonight's Pick</div>
+      <h2 class="title" id="title">Choose a shelf</h2>
+      <div class="year" id="year">1970–2026</div>
+      <div class="meta" id="meta">Hits, classics, cult favourites and quality B-grade movies.</div>
+      <div class="rating" id="rating"></div>
+      <div class="overview" id="overview">Use the filters or let Smiles Selections choose completely at random.</div>
+      <div class="badges" id="badges"></div>
+
+      <div class="controls-row">
+        <button class="ctrl prev" id="previous">⏮ Previous</button>
+        <button class="ctrl random" id="pick">🎲 Pick Another</button>
+        <button class="ctrl next" id="next">Next ⏭</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="recent">
+  <div class="recent-head">
+    <h3 class="section-title" style="margin:0">🕘 Recent Picks</h3>
+    <button class="ctrl" id="clearHistory" style="padding:8px 11px">Clear History</button>
+  </div>
+  <div class="recent-strip" id="recentStrip"></div>
+</section>
+
+<div class="count" id="count"></div>
+
+<details class="api">
+  <summary>⚙ TMDb poster and movie information settings</summary>
+  <p style="color:#aeb9c5;line-height:1.5">Your saved API key stays in this browser on this device. Paste it again only on a new browser, phone or computer, or after clearing browser data.</p>
+  <input id="tmdbKey" placeholder="Paste TMDb API key">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+    <button class="ctrl" id="saveKey">Save Poster Key</button>
+    <button class="ctrl" id="clearKey">Remove Key</button>
+  </div>
+  <div class="status" id="posterStatus"></div>
+  <p style="font-size:11px;color:#697888">This product uses the TMDb API but is not endorsed or certified by TMDb.</p>
+</details>
+</main>
+</div>
+
+<footer class="footer">
+  <span>🎞 542 guaranteed picks + thousands through TMDb</span>
+  <span>★ Never repeats until every matching movie has been shown ★</span>
+  <span>☺ Enjoy the journey</span>
+</footer>
+</div>
+
+<script>
+const movies=[["A Clockwork Orange", 1971, ["Crime", "Drama", "Sci-Fi"], ["Curated"]], ["Dirty Harry", 1971, ["Action", "Crime", "Thriller"], ["Curated"]], ["Duel", 1971, ["Action", "Thriller"], ["Classic"]], ["The French Connection", 1971, ["Action", "Crime", "Thriller"], ["Curated"]], ["The Omega Man", 1971, ["Action", "Drama", "Sci-Fi"], ["Cult", "Post Apocalypse"]], ["Vanishing Point", 1971, ["Action", "Thriller"], ["Cult"]], ["Deliverance", 1972, ["Adventure", "Drama", "Thriller"], ["Curated"]], ["The Godfather", 1972, ["Crime", "Drama"], ["Curated"]], ["The Last House on the Left", 1972, ["Horror", "Thriller"], ["Cult"]], ["Enter the Dragon", 1973, ["Action", "Crime"], ["Curated"]], ["The Exorcist", 1973, ["Horror"], ["Curated"]], ["The Wicker Man", 1973, ["Horror", "Mystery"], ["Curated"]], ["The Godfather Part II", 1974, ["Crime", "Drama"], ["Curated"]], ["The Texas Chain Saw Massacre", 1974, ["Horror", "Thriller"], ["Curated", "Classic", "Slasher"]], ["A Boy and His Dog", 1975, ["Comedy", "Drama", "Sci-Fi"], ["Cult", "Post Apocalypse"]], ["Death Race 2000", 1975, ["Action", "Comedy", "Sci-Fi"], ["Cult", "B-Grade"]], ["Dog Day Afternoon", 1975, ["Crime", "Drama", "Thriller"], ["Curated"]], ["Jaws", 1975, ["Adventure", "Horror", "Thriller"], ["Curated"]], ["One Flew Over the Cuckoo's Nest", 1975, ["Drama"], ["Curated"]], ["Carrie", 1976, ["Horror"], ["Curated", "Classic", "Stephen King"]], ["Logan's Run", 1976, ["Action", "Adventure", "Sci-Fi"], ["Classic", "Post Apocalypse"]], ["Rocky", 1976, ["Drama", "Sport"], ["Curated"]], ["Taxi Driver", 1976, ["Crime", "Drama"], ["Curated"]], ["The Omen", 1976, ["Horror"], ["Curated", "Classic", "Supernatural"]], ["Close Encounters of the Third Kind", 1977, ["Drama", "Sci-Fi"], ["Curated", "Classic", "Aliens"]], ["Damnation Alley", 1977, ["Sci-Fi"], ["Cult", "B-Grade", "Post Apocalypse"]], ["Orca", 1977, ["Adventure", "Horror"], ["Cult", "Creature Feature"]], ["Rolling Thunder", 1977, ["Action", "Crime", "Thriller"], ["Cult"]], ["Sorcerer", 1977, ["Adventure", "Drama", "Thriller"], ["Classic"]], ["Star Wars", 1977, ["Action", "Adventure", "Sci-Fi"], ["Curated"]], ["Suspiria", 1977, ["Horror"], ["Curated"]], ["The Hills Have Eyes", 1977, ["Horror", "Thriller"], ["Cult"]], ["Damien: Omen II", 1978, ["Horror"], ["Cult", "Supernatural"]], ["Dawn of the Dead", 1978, ["Horror"], ["Curated"]], ["Halloween", 1978, ["Horror", "Thriller"], ["Curated"]], ["Jaws 2", 1978, ["Adventure", "Horror", "Thriller"], ["Hit", "Creature Feature"]], ["Piranha", 1978, ["Comedy", "Horror", "Sci-Fi"], ["Cult", "B-Grade", "Creature Feature"]], ["Superman", 1978, ["Action", "Adventure", "Sci-Fi"], ["Curated"]], ["The Driver", 1978, ["Action", "Crime", "Thriller"], ["Cult"]], ["Alien", 1979, ["Horror", "Sci-Fi", "Thriller"], ["Curated"]], ["Apocalypse Now", 1979, ["Drama", "War"], ["Curated"]], ["Mad Max", 1979, ["Action", "Adventure", "Sci-Fi"], ["Curated"]], ["Salem's Lot", 1979, ["Horror"], ["Classic", "Stephen King", "Vampires"]], ["The Amityville Horror", 1979, ["Horror"], ["Classic", "Supernatural"]], ["The Black Hole", 1979, ["Action", "Sci-Fi"], ["Cult", "Space"]], ["The Warriors", 1979, ["Action", "Crime", "Thriller"], ["Curated"]], ["Alligator", 1980, ["Horror", "Sci-Fi", "Thriller"], ["Cult", "B-Grade", "Creature Feature"]], ["Dressed to Kill", 1980, ["Crime", "Drama", "Mystery", "Thriller"], ["Cult"]], ["Flash Gordon", 1980, ["Action", "Adventure", "Sci-Fi"], ["Cult"]], ["Friday the 13th", 1980, ["Horror", "Thriller"], ["Curated"]], ["Prom Night", 1980, ["Horror", "Mystery", "Thriller"], ["Cult", "Slasher"]], ["Saturn 3", 1980, ["Horror", "Sci-Fi", "Thriller"], ["Cult", "B-Grade", "Space"]], ["The Changeling", 1980, ["Horror", "Mystery"], ["Cult", "Supernatural"]], ["The Empire Strikes Back", 1980, ["Action", "Adventure", "Sci-Fi"], ["Curated"]], ["The Fog", 1980, ["Horror", "Thriller"], ["Cult", "Supernatural"]], ["The Shining", 1980, ["Drama", "Horror"], ["Curated", "Classic", "Stephen King"]], ["An American Werewolf in London", 1981, ["Comedy", "Horror"], ["Curated", "Classic", "Creature Feature"]], ["Blow Out", 1981, ["Crime", "Drama", "Mystery", "Thriller"], ["Classic"]], ["Clash of the Titans", 1981, ["Action", "Adventure", "Fantasy"], ["Classic"]], ["Dragonslayer", 1981, ["Action", "Adventure", "Fantasy"], ["Cult"]], ["Escape from New York", 1981, ["Action", "Adventure", "Sci-Fi"], ["Curated", "Classic", "Post Apocalypse"]], ["Friday the 13th Part 2", 1981, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["Halloween II", 1981, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["Mad Max 2", 1981, ["Action", "Adventure", "Sci-Fi"], ["Curated"]], ["My Bloody Valentine", 1981, ["Horror", "Mystery", "Thriller"], ["Cult", "Slasher"]], ["Nighthawks", 1981, ["Action", "Crime", "Thriller"], ["Cult"]], ["Outland", 1981, ["Action", "Crime", "Sci-Fi"], ["Cult", "Space"]], ["Raiders of the Lost Ark", 1981, ["Action", "Adventure"], ["Curated"]], ["Southern Comfort", 1981, ["Action", "Thriller"], ["Cult"]], ["The Burning", 1981, ["Horror"], ["Cult", "Slasher"]], ["The Evil Dead", 1981, ["Horror"], ["Cult", "Supernatural"]], ["The Final Conflict", 1981, ["Horror"], ["Cult", "Supernatural"]], ["The Howling", 1981, ["Horror"], ["Cult", "Creature Feature"]], ["The Prowler", 1981, ["Horror", "Mystery", "Thriller"], ["Cult", "Slasher"]], ["The Road Warrior", 1981, ["Action", "Adventure", "Sci-Fi"], ["Classic", "Post Apocalypse"]], ["Time Bandits", 1981, ["Adventure", "Comedy", "Fantasy"], ["Cult"]], ["Wolfen", 1981, ["Horror", "Thriller"], ["Cult", "Creature Feature"]], ["Basket Case", 1982, ["Comedy", "Horror"], ["Cult", "B-Grade"]], ["Blade Runner", 1982, ["Drama", "Sci-Fi", "Thriller"], ["Curated"]], ["Conan the Barbarian", 1982, ["Action", "Adventure", "Fantasy"], ["Classic"]], ["Creepshow", 1982, ["Comedy", "Horror"], ["Cult", "Stephen King"]], ["E.T. the Extra-Terrestrial", 1982, ["Adventure", "Family", "Sci-Fi"], ["Classic", "Aliens"]], ["Fast Times at Ridgemont High", 1982, ["Comedy", "Drama"], ["Classic", "Teen"]], ["Firefox", 1982, ["Action", "Adventure", "Thriller"], ["Cult"]], ["First Blood", 1982, ["Action", "Adventure"], ["Curated"]], ["Friday the 13th Part III", 1982, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["Halloween III: Season of the Witch", 1982, ["Horror", "Mystery", "Sci-Fi"], ["Cult"]], ["Poltergeist", 1982, ["Horror", "Thriller"], ["Curated", "Classic", "Supernatural"]], ["Q: The Winged Serpent", 1982, ["Crime", "Horror", "Mystery"], ["Cult", "B-Grade", "Creature Feature"]], ["Slumber Party Massacre", 1982, ["Horror"], ["Cult", "Slasher"]], ["The Beastmaster", 1982, ["Action", "Adventure", "Fantasy"], ["Cult"]], ["The Dark Crystal", 1982, ["Adventure", "Family", "Fantasy"], ["Classic"]], ["The Last American Virgin", 1982, ["Comedy", "Drama", "Romance"], ["Cult", "Teen"]], ["The Sword and the Sorcerer", 1982, ["Action", "Adventure", "Fantasy"], ["Cult", "B-Grade"]], ["The Thing", 1982, ["Horror", "Mystery", "Sci-Fi"], ["Curated"]], ["Tron", 1982, ["Action", "Adventure", "Sci-Fi"], ["Cult", "AI & Robots"]], ["Blue Thunder", 1983, ["Action", "Crime", "Thriller"], ["Cult"]], ["Christine", 1983, ["Horror", "Thriller"], ["Cult", "Stephen King"]], ["Cujo", 1983, ["Horror", "Thriller"], ["Cult", "Stephen King", "Creature Feature"]], ["Jaws 3-D", 1983, ["Adventure", "Horror", "Thriller"], ["Cult", "B-Grade", "Creature Feature"]], ["Krull", 1983, ["Action", "Adventure", "Fantasy"], ["Cult"]], ["Risky Business", 1983, ["Comedy", "Crime", "Drama"], ["Classic", "Teen"]], ["Scarface", 1983, ["Crime", "Drama"], ["Curated"]], ["Sleepaway Camp", 1983, ["Horror"], ["Cult", "Slasher"]], ["The Dead Zone", 1983, ["Drama", "Horror", "Thriller"], ["Cult", "Stephen King"]], ["Valley Girl", 1983, ["Comedy", "Romance"], ["Cult", "Teen"]], ["WarGames", 1983, ["Drama", "Sci-Fi", "Thriller"], ["Curated", "Classic", "AI & Robots"]], ["2010: The Year We Make Contact", 1984, ["Adventure", "Mystery", "Sci-Fi"], ["Cult", "Space"]], ["A Nightmare on Elm Street", 1984, ["Horror"], ["Curated"]], ["Beverly Hills Cop", 1984, ["Action", "Comedy", "Crime"], ["Curated"]], ["Blood Simple", 1984, ["Crime", "Drama", "Thriller"], ["Classic"]], ["Body Double", 1984, ["Crime", "Drama", "Mystery", "Thriller"], ["Cult"]], ["C.H.U.D.", 1984, ["Horror", "Sci-Fi"], ["Cult", "B-Grade", "Creature Feature"]], ["Children of the Corn", 1984, ["Horror", "Thriller"], ["Cult", "Stephen King"]], ["Conan the Destroyer", 1984, ["Action", "Adventure", "Fantasy"], ["Cult"]], ["Electric Dreams", 1984, ["Comedy", "Drama", "Sci-Fi"], ["Cult", "AI & Robots"]], ["Firestarter", 1984, ["Horror", "Sci-Fi", "Thriller"], ["Cult", "Stephen King"]], ["Footloose", 1984, ["Drama", "Music", "Romance"], ["Classic", "Teen"]], ["Friday the 13th: The Final Chapter", 1984, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["Ghostbusters", 1984, ["Comedy", "Fantasy", "Sci-Fi"], ["Curated"]], ["Runaway", 1984, ["Action", "Crime", "Sci-Fi"], ["Cult", "AI & Robots"]], ["Sixteen Candles", 1984, ["Comedy", "Romance"], ["Classic", "Teen"]], ["Starman", 1984, ["Drama", "Romance", "Sci-Fi"], ["Classic", "Aliens"]], ["The Adventures of Buckaroo Banzai Across the 8th Dimension", 1984, ["Adventure", "Comedy", "Sci-Fi"], ["Cult"]], ["The Ice Pirates", 1984, ["Action", "Adventure", "Comedy", "Sci-Fi"], ["Cult", "B-Grade", "Space"]], ["The Karate Kid", 1984, ["Action", "Drama", "Family"], ["Classic", "Teen"]], ["The Last Starfighter", 1984, ["Action", "Adventure", "Sci-Fi"], ["Cult"]], ["The NeverEnding Story", 1984, ["Adventure", "Family", "Fantasy"], ["Classic"]], ["The Philadelphia Experiment", 1984, ["Adventure", "Drama", "Sci-Fi"], ["Cult"]], ["The Terminator", 1984, ["Action", "Sci-Fi", "Thriller"], ["Curated"]], ["A Nightmare on Elm Street 2: Freddy's Revenge", 1985, ["Horror"], ["Cult", "Slasher"]], ["Back to the Future", 1985, ["Adventure", "Comedy", "Sci-Fi"], ["Curated"]], ["Better Off Dead", 1985, ["Comedy", "Romance"], ["Cult", "Teen"]], ["Cat's Eye", 1985, ["Comedy", "Horror", "Thriller"], ["Cult", "Stephen King"]], ["Cocoon", 1985, ["Comedy", "Drama", "Sci-Fi"], ["Classic", "Aliens"]], ["Commando", 1985, ["Action", "Adventure"], ["Curated"]], ["D.A.R.Y.L.", 1985, ["Family", "Sci-Fi"], ["Cult", "AI & Robots"]], ["Day of the Dead", 1985, ["Horror"], ["Classic", "Zombies"]], ["Enemy Mine", 1985, ["Action", "Adventure", "Drama", "Sci-Fi"], ["Cult", "Aliens"]], ["Explorers", 1985, ["Adventure", "Comedy", "Sci-Fi"], ["Cult"]], ["Friday the 13th: A New Beginning", 1985, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["Fright Night", 1985, ["Comedy", "Horror"], ["Cult", "Vampires"]], ["Girls Just Want to Have Fun", 1985, ["Comedy", "Music"], ["Cult", "Teen"]], ["House", 1985, ["Comedy", "Horror"], ["Cult", "Supernatural"]], ["Just One of the Guys", 1985, ["Comedy", "Romance"], ["Cult", "Teen"]], ["Ladyhawke", 1985, ["Adventure", "Drama", "Fantasy"], ["Cult"]], ["Legend", 1985, ["Adventure", "Fantasy"], ["Cult"]], ["Lifeforce", 1985, ["Action", "Horror", "Sci-Fi"], ["Cult", "Aliens"]], ["Mad Max Beyond Thunderdome", 1985, ["Action", "Adventure", "Sci-Fi"], ["Hit", "Post Apocalypse"]], ["My Science Project", 1985, ["Action", "Adventure", "Comedy", "Sci-Fi"], ["Cult"]], ["Re-Animator", 1985, ["Comedy", "Horror", "Sci-Fi"], ["Cult"]], ["Real Genius", 1985, ["Comedy", "Sci-Fi"], ["Cult", "Teen"]], ["Red Sonja", 1985, ["Action", "Adventure", "Fantasy"], ["Cult", "B-Grade"]], ["Return to Oz", 1985, ["Adventure", "Family", "Fantasy"], ["Cult"]], ["Runaway Train", 1985, ["Action", "Adventure", "Drama", "Thriller"], ["Cult"]], ["Silver Bullet", 1985, ["Horror"], ["Cult", "Stephen King", "Creature Feature"]], ["Teen Wolf", 1985, ["Comedy", "Fantasy"], ["Cult", "Teen"]], ["The Breakfast Club", 1985, ["Comedy", "Drama"], ["Classic", "Teen"]], ["The Explorers", 1985, ["Adventure", "Family", "Sci-Fi"], ["Cult", "Coming of Age"]], ["The Goonies", 1985, ["Adventure", "Comedy", "Family"], ["Curated", "Classic", "Coming of Age"]], ["The Quiet Earth", 1985, ["Drama", "Mystery", "Sci-Fi"], ["Cult", "Post Apocalypse"]], ["The Return of the Living Dead", 1985, ["Comedy", "Horror"], ["Cult", "Zombies"]], ["The Stuff", 1985, ["Comedy", "Horror", "Sci-Fi"], ["Cult", "B-Grade"]], ["Weird Science", 1985, ["Comedy", "Sci-Fi"], ["Cult", "Teen"]], ["Aliens", 1986, ["Action", "Horror", "Sci-Fi"], ["Curated"]], ["April Fool's Day", 1986, ["Horror", "Mystery"], ["Cult", "Slasher"]], ["Blue Velvet", 1986, ["Crime", "Drama", "Mystery"], ["Curated"]], ["Chopping Mall", 1986, ["Comedy", "Horror", "Sci-Fi"], ["Cult", "B-Grade", "AI & Robots"]], ["Cobra", 1986, ["Action", "Crime", "Thriller"], ["Cult"]], ["Critters", 1986, ["Comedy", "Horror", "Sci-Fi"], ["Cult", "B-Grade", "Creature Feature"]], ["Deadly Friend", 1986, ["Drama", "Horror", "Sci-Fi"], ["Cult", "B-Grade", "AI & Robots"]], ["Ferris Bueller's Day Off", 1986, ["Comedy"], ["Classic", "Teen"]], ["Flight of the Navigator", 1986, ["Adventure", "Family", "Sci-Fi"], ["Cult"]], ["Friday the 13th Part VI: Jason Lives", 1986, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["From Beyond", 1986, ["Horror", "Sci-Fi"], ["Cult"]], ["Highlander", 1986, ["Action", "Adventure", "Fantasy"], ["Cult"]], ["Invaders from Mars", 1986, ["Horror", "Sci-Fi"], ["Cult", "B-Grade", "Aliens"]], ["Labyrinth", 1986, ["Adventure", "Family", "Fantasy"], ["Classic"]], ["Lucas", 1986, ["Comedy", "Drama", "Romance"], ["Cult", "Teen"]], ["Maximum Overdrive", 1986, ["Action", "Horror", "Sci-Fi"], ["Cult", "B-Grade", "Stephen King"]], ["Night of the Creeps", 1986, ["Comedy", "Horror", "Sci-Fi"], ["Cult", "B-Grade"]], ["One Crazy Summer", 1986, ["Comedy", "Romance"], ["Cult", "Teen"]], ["Platoon", 1986, ["Drama", "War"], ["Curated"]], ["Poltergeist II: The Other Side", 1986, ["Horror"], ["Cult", "Supernatural"]], ["Pretty in Pink", 1986, ["Comedy", "Drama", "Romance"], ["Classic", "Teen"]], ["Raw Deal", 1986, ["Action", "Crime", "Thriller"], ["Cult"]], ["Short Circuit", 1986, ["Comedy", "Family", "Sci-Fi"], ["Hit", "AI & Robots"]], ["SpaceCamp", 1986, ["Adventure", "Family", "Sci-Fi"], ["Cult"]], ["Stand by Me", 1986, ["Adventure", "Drama"], ["Classic", "Coming of Age", "Stephen King"]], ["The Boy Who Could Fly", 1986, ["Drama", "Family", "Fantasy"], ["Cult", "Coming of Age"]], ["The Fly", 1986, ["Drama", "Horror", "Sci-Fi"], ["Classic", "Creature Feature"]], ["The Hitcher", 1986, ["Action", "Thriller"], ["Classic"]], ["The Karate Kid Part II", 1986, ["Action", "Family"], ["Hit", "Teen"]], ["The Texas Chainsaw Massacre 2", 1986, ["Comedy", "Horror"], ["Cult", "Slasher"]], ["Top Gun", 1986, ["Action", "Drama"], ["Curated"]], ["*batteries not included", 1987, ["Comedy", "Family", "Fantasy"], ["Cult", "Aliens"]], ["A Nightmare on Elm Street 3: Dream Warriors", 1987, ["Fantasy", "Horror"], ["Cult", "Slasher"]], ["Adventures in Babysitting", 1987, ["Adventure", "Comedy"], ["Cult", "Teen"]], ["Angel Heart", 1987, ["Horror", "Mystery", "Thriller"], ["Cult"]], ["Can't Buy Me Love", 1987, ["Comedy", "Romance"], ["Cult", "Teen"]], ["Cherry 2000", 1987, ["Action", "Adventure", "Sci-Fi"], ["Cult", "B-Grade", "AI & Robots"]], ["Evil Dead II", 1987, ["Comedy", "Horror"], ["Cult", "Supernatural"]], ["Fatal Attraction", 1987, ["Drama", "Thriller"], ["Curated"]], ["House II: The Second Story", 1987, ["Comedy", "Fantasy", "Horror"], ["Cult"]], ["Innerspace", 1987, ["Action", "Adventure", "Comedy", "Sci-Fi"], ["Cult"]], ["Jaws: The Revenge", 1987, ["Adventure", "Horror", "Thriller"], ["B-Grade", "Creature Feature"]], ["Mannequin", 1987, ["Comedy", "Fantasy", "Romance"], ["Cult"]], ["Near Dark", 1987, ["Horror", "Western"], ["Cult", "Vampires"]], ["No Way Out", 1987, ["Action", "Crime", "Drama", "Thriller"], ["Classic"]], ["Predator", 1987, ["Action", "Horror", "Sci-Fi"], ["Curated"]], ["RoboCop", 1987, ["Action", "Crime", "Sci-Fi"], ["Curated"]], ["Some Kind of Wonderful", 1987, ["Drama", "Romance"], ["Cult", "Teen"]], ["Spaceballs", 1987, ["Adventure", "Comedy", "Sci-Fi"], ["Classic", "Space"]], ["Summer School", 1987, ["Comedy"], ["Cult", "Teen"]], ["Teen Wolf Too", 1987, ["Comedy", "Fantasy"], ["B-Grade", "Teen"]], ["The Gate", 1987, ["Fantasy", "Horror"], ["Cult", "Supernatural"]], ["The Hidden", 1987, ["Action", "Horror", "Sci-Fi"], ["Cult", "Aliens"]], ["The Lost Boys", 1987, ["Comedy", "Horror"], ["Curated", "Classic", "Vampires"]], ["The Monster Squad", 1987, ["Action", "Comedy", "Horror"], ["Cult", "Creature Feature"]], ["The Princess Bride", 1987, ["Adventure", "Comedy", "Fantasy"], ["Classic"]], ["The Running Man", 1987, ["Action", "Sci-Fi", "Thriller"], ["Classic", "Stephen King", "Post Apocalypse"]], ["Three O'Clock High", 1987, ["Comedy"], ["Cult", "Teen"]], ["A Nightmare on Elm Street 4: The Dream Master", 1988, ["Horror"], ["Cult", "Slasher"]], ["Above the Law", 1988, ["Action", "Crime", "Thriller"], ["Cult"]], ["Action Jackson", 1988, ["Action", "Comedy", "Crime"], ["Cult", "B-Grade"]], ["Alien Nation", 1988, ["Action", "Crime", "Sci-Fi"], ["Cult", "Aliens"]], ["Cocoon: The Return", 1988, ["Adventure", "Comedy", "Sci-Fi"], ["Cult", "Aliens"]], ["Critters 2", 1988, ["Comedy", "Horror", "Sci-Fi"], ["Cult", "B-Grade", "Creature Feature"]], ["Die Hard", 1988, ["Action", "Thriller"], ["Curated"]], ["Frantic", 1988, ["Crime", "Drama", "Mystery", "Thriller"], ["Cult"]], ["Friday the 13th Part VII: The New Blood", 1988, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["Fright Night Part 2", 1988, ["Comedy", "Horror"], ["Cult", "Vampires"]], ["Halloween 4: The Return of Michael Myers", 1988, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["Killer Klowns from Outer Space", 1988, ["Comedy", "Horror", "Sci-Fi"], ["Cult", "B-Grade", "Aliens"]], ["License to Drive", 1988, ["Comedy"], ["Cult", "Teen"]], ["Maniac Cop", 1988, ["Action", "Crime", "Horror"], ["Cult", "B-Grade"]], ["Miracle Mile", 1988, ["Action", "Drama", "Romance", "Thriller"], ["Cult", "Post Apocalypse"]], ["Poltergeist III", 1988, ["Horror", "Thriller"], ["Cult", "Supernatural"]], ["Pumpkinhead", 1988, ["Fantasy", "Horror"], ["Cult", "Creature Feature"]], ["Rain Man", 1988, ["Drama"], ["Curated"]], ["Red Heat", 1988, ["Action", "Comedy", "Crime"], ["Cult"]], ["Return of the Living Dead Part II", 1988, ["Comedy", "Horror"], ["Cult", "Zombies"]], ["Short Circuit 2", 1988, ["Comedy", "Family", "Sci-Fi"], ["Cult", "AI & Robots"]], ["The Adventures of Baron Munchausen", 1988, ["Adventure", "Comedy", "Fantasy"], ["Cult"]], ["The Blob", 1988, ["Horror", "Sci-Fi"], ["Cult", "Creature Feature"]], ["The Vanishing", 1988, ["Mystery", "Thriller"], ["Classic"]], ["They Live", 1988, ["Action", "Horror", "Sci-Fi"], ["Curated", "Cult", "Aliens"]], ["Willow", 1988, ["Action", "Adventure", "Fantasy"], ["Classic"]], ["A Nightmare on Elm Street 5: The Dream Child", 1989, ["Fantasy", "Horror"], ["Cult", "Slasher"]], ["Batman", 1989, ["Action", "Adventure"], ["Curated"]], ["Black Rain", 1989, ["Action", "Crime", "Thriller"], ["Cult"]], ["Communion", 1989, ["Drama", "Horror", "Sci-Fi"], ["Cult", "Aliens"]], ["Dead Calm", 1989, ["Horror", "Thriller"], ["Classic"]], ["DeepStar Six", 1989, ["Action", "Horror", "Sci-Fi"], ["Cult", "B-Grade", "Creature Feature"]], ["Friday the 13th Part VIII: Jason Takes Manhattan", 1989, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["Halloween 5: The Revenge of Michael Myers", 1989, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["Lethal Weapon 2", 1989, ["Action", "Crime", "Thriller"], ["Curated"]], ["Leviathan", 1989, ["Adventure", "Horror", "Sci-Fi"], ["Cult", "B-Grade", "Creature Feature"]], ["Pet Sematary", 1989, ["Horror"], ["Cult", "Stephen King"]], ["Road House", 1989, ["Action", "Thriller"], ["Cult"]], ["Say Anything...", 1989, ["Comedy", "Drama", "Romance"], ["Classic", "Teen"]], ["Sea of Love", 1989, ["Crime", "Drama", "Mystery", "Thriller"], ["Cult"]], ["Shocker", 1989, ["Comedy", "Horror", "Thriller"], ["Cult"]], ["Society", 1989, ["Comedy", "Horror"], ["Cult"]], ["Tango & Cash", 1989, ["Action", "Comedy", "Crime"], ["Cult"]], ["The Abyss", 1989, ["Adventure", "Drama", "Sci-Fi"], ["Curated", "Classic"]], ["The Fly II", 1989, ["Horror", "Sci-Fi"], ["Cult", "Creature Feature"]], ["The Karate Kid Part III", 1989, ["Action", "Family"], ["Cult", "Teen"]], ["Weekend at Bernie's", 1989, ["Comedy"], ["Cult"]], ["Arachnophobia", 1990, ["Comedy", "Horror"], ["Hit", "Creature Feature"]], ["Class of 1999", 1990, ["Action", "Horror", "Sci-Fi"], ["Cult", "B-Grade", "AI & Robots"]], ["Goodfellas", 1990, ["Crime", "Drama"], ["Curated"]], ["Graveyard Shift", 1990, ["Horror"], ["B-Grade", "Stephen King"]], ["Hardware", 1990, ["Horror", "Sci-Fi"], ["Cult", "B-Grade", "Post Apocalypse", "AI & Robots"]], ["It", 1990, ["Drama", "Horror"], ["Cult", "Stephen King"]], ["Jacob's Ladder", 1990, ["Drama", "Horror", "Mystery"], ["Cult"]], ["Leatherface: The Texas Chainsaw Massacre III", 1990, ["Horror", "Thriller"], ["Cult", "Slasher"]], ["Marked for Death", 1990, ["Action", "Crime", "Thriller"], ["Cult"]], ["Misery", 1990, ["Drama", "Horror", "Thriller"], ["Curated", "Classic", "Stephen King"]], ["Pacific Heights", 1990, ["Thriller"], ["Cult"]], ["Presumed Innocent", 1990, ["Mystery", "Thriller"], ["Classic"]], ["RoboCop 2", 1990, ["Action", "Crime", "Sci-Fi"], ["Cult", "AI & Robots"]], ["Total Recall", 1990, ["Action", "Sci-Fi", "Thriller"], ["Curated"]], ["Tremors", 1990, ["Comedy", "Horror"], ["Classic", "Creature Feature"]], ["Cape Fear", 1991, ["Crime", "Thriller"], ["Curated", "Classic"]], ["Critters 3", 1991, ["Comedy", "Horror", "Sci-Fi"], ["B-Grade", "Creature Feature"]], ["Freddy's Dead: The Final Nightmare", 1991, ["Comedy", "Horror"], ["Cult", "Slasher"]], ["Out for Justice", 1991, ["Action", "Crime", "Thriller"], ["Cult"]], ["Point Break", 1991, ["Action", "Crime", "Thriller"], ["Curated"]], ["Showdown in Little Tokyo", 1991, ["Action", "Comedy", "Crime"], ["Cult", "B-Grade"]], ["Sleeping with the Enemy", 1991, ["Drama", "Thriller"], ["Hit"]], ["Stone Cold", 1991, ["Action", "Crime", "Drama"], ["Cult", "B-Grade"]], ["Terminator 2: Judgment Day", 1991, ["Action", "Sci-Fi"], ["Curated"]], ["The Last Boy Scout", 1991, ["Action", "Comedy", "Crime"], ["Cult"]], ["The Silence of the Lambs", 1991, ["Crime", "Drama", "Thriller"], ["Curated"]], ["Army of Darkness", 1992, ["Action", "Comedy", "Horror"], ["Cult", "Supernatural"]], ["Basic Instinct", 1992, ["Drama", "Mystery", "Thriller"], ["Curated"]], ["Candyman", 1992, ["Horror", "Thriller"], ["Classic", "Supernatural"]], ["Critters 4", 1992, ["Comedy", "Horror", "Sci-Fi"], ["B-Grade", "Creature Feature"]], ["Fortress", 1992, ["Action", "Sci-Fi", "Thriller"], ["Cult", "B-Grade"]], ["Freejack", 1992, ["Action", "Crime", "Sci-Fi"], ["Cult", "B-Grade"]], ["Nemesis", 1992, ["Action", "Sci-Fi", "Thriller"], ["Cult", "B-Grade", "AI & Robots"]], ["Radio Flyer", 1992, ["Drama"], ["Hidden Gem", "Coming of Age"]], ["Rapid Fire", 1992, ["Action", "Crime", "Drama"], ["Cult"]], ["Reservoir Dogs", 1992, ["Crime", "Thriller"], ["Curated"]], ["Single White Female", 1992, ["Drama", "Thriller"], ["Cult"]], ["Split Second", 1992, ["Action", "Crime", "Horror", "Sci-Fi"], ["Cult", "B-Grade"]], ["The Hand That Rocks the Cradle", 1992, ["Drama", "Thriller"], ["Hit"]], ["The Lawnmower Man", 1992, ["Horror", "Sci-Fi"], ["Cult", "Stephen King"]], ["Under Siege", 1992, ["Action", "Thriller"], ["Hit"]], ["Unforgiven", 1992, ["Drama", "Western"], ["Curated"]], ["Unlawful Entry", 1992, ["Crime", "Drama", "Thriller"], ["Cult"]], ["Cliffhanger", 1993, ["Action", "Adventure", "Thriller"], ["Hit"]], ["Fire in the Sky", 1993, ["Biography", "Drama", "Sci-Fi"], ["Cult", "Aliens"]], ["Hard Target", 1993, ["Action", "Thriller"], ["Cult"]], ["Jurassic Park", 1993, ["Action", "Adventure", "Sci-Fi"], ["Curated"]], ["Last Action Hero", 1993, ["Action", "Adventure", "Comedy"], ["Cult"]], ["Needful Things", 1993, ["Crime", "Drama", "Horror"], ["Cult", "Stephen King"]], ["RoboCop 3", 1993, ["Action", "Crime", "Sci-Fi"], ["B-Grade", "AI & Robots"]], ["Schindler's List", 1993, ["Biography", "Drama", "History"], ["Curated"]], ["The Crush", 1993, ["Drama", "Thriller"], ["Cult"]], ["The Dark Half", 1993, ["Horror", "Mystery"], ["Cult", "Stephen King"]], ["The Fugitive", 1993, ["Action", "Crime", "Thriller"], ["Curated"]], ["The Sandlot", 1993, ["Comedy", "Drama", "Family"], ["Classic", "Coming of Age"]], ["The Vanishing", 1993, ["Drama", "Mystery", "Thriller"], ["Cult"]], ["True Romance", 1993, ["Crime", "Drama", "Romance"], ["Curated"]], ["No Escape", 1994, ["Action", "Sci-Fi", "Thriller"], ["Cult", "B-Grade"]], ["Pulp Fiction", 1994, ["Crime", "Drama"], ["Curated"]], ["Speed", 1994, ["Action", "Thriller"], ["Curated"]], ["The Crow", 1994, ["Action", "Crime", "Fantasy"], ["Curated"]], ["The Shawshank Redemption", 1994, ["Drama"], ["Curated", "Classic", "Stephen King"]], ["Timecop", 1994, ["Action", "Sci-Fi", "Thriller"], ["Cult"]], ["True Lies", 1994, ["Action", "Comedy", "Thriller"], ["Classic"]], ["Wes Craven's New Nightmare", 1994, ["Fantasy", "Horror"], ["Cult", "Slasher"]], ["Apollo 13", 1995, ["Adventure", "Drama", "History"], ["Curated"]], ["Copycat", 1995, ["Drama", "Mystery", "Thriller"], ["Cult"]], ["Dolores Claiborne", 1995, ["Crime", "Drama", "Mystery"], ["Hidden Gem", "Stephen King"]], ["Heat", 1995, ["Action", "Crime", "Drama"], ["Curated"]], ["Judge Dredd", 1995, ["Action", "Crime", "Sci-Fi"], ["Cult", "Post Apocalypse"]], ["Screamers", 1995, ["Horror", "Sci-Fi", "Thriller"], ["Cult", "B-Grade", "AI & Robots"]], ["Se7en", 1995, ["Crime", "Drama", "Mystery", "Thriller"], ["Curated"]], ["Strange Days", 1995, ["Crime", "Drama", "Sci-Fi", "Thriller"], ["Cult"]], ["Sudden Death", 1995, ["Action", "Crime", "Thriller"], ["Cult"]], ["Tank Girl", 1995, ["Action", "Comedy", "Sci-Fi"], ["Cult", "Post Apocalypse"]], ["Twelve Monkeys", 1995, ["Mystery", "Sci-Fi", "Thriller"], ["Curated"]], ["Under Siege 2: Dark Territory", 1995, ["Action", "Thriller"], ["Cult"]], ["Waterworld", 1995, ["Action", "Adventure", "Sci-Fi"], ["Cult", "Post Apocalypse"]], ["Escape from L.A.", 1996, ["Action", "Adventure", "Sci-Fi"], ["Cult", "Post Apocalypse"]], ["Executive Decision", 1996, ["Action", "Adventure", "Thriller"], ["Hit"]], ["Fargo", 1996, ["Crime", "Thriller"], ["Curated"]], ["Fear", 1996, ["Drama", "Thriller"], ["Cult"]], ["Independence Day", 1996, ["Action", "Adventure", "Sci-Fi"], ["Blockbuster", "Aliens"]], ["Mars Attacks!", 1996, ["Comedy", "Sci-Fi"], ["Cult", "Aliens"]], ["Primal Fear", 1996, ["Crime", "Drama", "Mystery", "Thriller"], ["Classic"]], ["Scream", 1996, ["Horror", "Mystery"], ["Curated"]], ["The Arrival", 1996, ["Mystery", "Sci-Fi", "Thriller"], ["Cult", "Aliens"]], ["The Long Kiss Goodnight", 1996, ["Action", "Crime", "Thriller"], ["Cult"]], ["The Rock", 1996, ["Action", "Adventure", "Thriller"], ["Curated", "Hit"]], ["Trainspotting", 1996, ["Drama"], ["Curated"]], ["Tremors 2: Aftershocks", 1996, ["Action", "Comedy", "Horror"], ["Cult", "B-Grade", "Creature Feature"]], ["Air Force One", 1997, ["Action", "Drama", "Thriller"], ["Hit"]], ["Anaconda", 1997, ["Action", "Adventure", "Horror"], ["Cult", "Creature Feature"]], ["Breakdown", 1997, ["Crime", "Drama", "Mystery", "Thriller"], ["Hidden Gem"]], ["Con Air", 1997, ["Action", "Crime", "Thriller"], ["Hit"]], ["Contact", 1997, ["Drama", "Mystery", "Sci-Fi"], ["Classic", "Aliens"]], ["Cube", 1997, ["Horror", "Mystery", "Sci-Fi"], ["Cult"]], ["Event Horizon", 1997, ["Horror", "Sci-Fi"], ["Cult", "Space"]], ["Face/Off", 1997, ["Action", "Crime", "Sci-Fi"], ["Classic"]], ["Gattaca", 1997, ["Drama", "Sci-Fi", "Thriller"], ["Classic"]], ["I Know What You Did Last Summer", 1997, ["Horror", "Mystery"], ["Hit", "Slasher"]], ["Kiss the Girls", 1997, ["Crime", "Drama", "Mystery", "Thriller"], ["Hit"]], ["L.A. Confidential", 1997, ["Crime", "Drama", "Mystery"], ["Curated"]], ["Men in Black", 1997, ["Action", "Comedy", "Sci-Fi"], ["Blockbuster", "Aliens"]], ["Scream 2", 1997, ["Horror", "Mystery"], ["Hit", "Slasher"]], ["Starship Troopers", 1997, ["Action", "Adventure", "Sci-Fi"], ["Curated", "Classic", "Aliens"]], ["The Game", 1997, ["Drama", "Mystery", "Thriller"], ["Curated"]], ["The Postman", 1997, ["Action", "Adventure", "Drama"], ["Cult", "Post Apocalypse"]], ["Titanic", 1997, ["Drama", "Romance"], ["Curated"]], ["A Simple Plan", 1998, ["Crime", "Drama", "Thriller"], ["Classic"]], ["Blade", 1998, ["Action", "Horror", "Sci-Fi"], ["Curated"]], ["Dark City", 1998, ["Mystery", "Sci-Fi", "Thriller"], ["Classic"]], ["Deep Rising", 1998, ["Action", "Adventure", "Horror"], ["Cult", "B-Grade", "Creature Feature"]], ["Enemy of the State", 1998, ["Action", "Thriller"], ["Hit"]], ["Fallen", 1998, ["Crime", "Drama", "Fantasy", "Thriller"], ["Cult"]], ["Halloween H20: 20 Years Later", 1998, ["Horror", "Thriller"], ["Hit", "Slasher"]], ["Ronin", 1998, ["Action", "Crime", "Thriller"], ["Classic"]], ["Saving Private Ryan", 1998, ["Drama", "War"], ["Curated"]], ["Small Soldiers", 1998, ["Action", "Adventure", "Comedy"], ["Cult", "AI & Robots"]], ["Sphere", 1998, ["Drama", "Horror", "Sci-Fi"], ["Cult"]], ["The Big Lebowski", 1998, ["Comedy", "Crime"], ["Curated"]], ["The Faculty", 1998, ["Horror", "Sci-Fi"], ["Cult", "Aliens"]], ["The Mighty", 1998, ["Comedy", "Drama"], ["Hidden Gem", "Coming of Age"]], ["The Truman Show", 1998, ["Comedy", "Drama"], ["Curated"]], ["The X-Files", 1998, ["Drama", "Mystery", "Sci-Fi"], ["Hit", "Aliens"]], ["Urban Legend", 1998, ["Horror", "Mystery", "Thriller"], ["Cult", "Slasher"]], ["Arlington Road", 1999, ["Drama", "Thriller"], ["Hidden Gem"]], ["Bicentennial Man", 1999, ["Comedy", "Drama", "Sci-Fi"], ["Cult", "AI & Robots"]], ["Fight Club", 1999, ["Drama"], ["Curated"]], ["Galaxy Quest", 1999, ["Adventure", "Comedy", "Sci-Fi"], ["Classic", "Space"]], ["Lake Placid", 1999, ["Action", "Comedy", "Horror"], ["Cult", "Creature Feature"]], ["October Sky", 1999, ["Biography", "Drama", "Family"], ["Classic", "Coming of Age"]], ["Stir of Echoes", 1999, ["Horror", "Mystery", "Thriller"], ["Cult"]], ["The Bone Collector", 1999, ["Crime", "Drama", "Mystery", "Thriller"], ["Hit"]], ["The Green Mile", 1999, ["Crime", "Drama", "Fantasy"], ["Classic", "Stephen King"]], ["The Iron Giant", 1999, ["Animation", "Action", "Adventure"], ["Classic", "AI & Robots"]], ["The Matrix", 1999, ["Action", "Sci-Fi"], ["Curated"]], ["The Mummy", 1999, ["Action", "Adventure", "Fantasy"], ["Curated"]], ["The Ninth Gate", 1999, ["Horror", "Mystery", "Thriller"], ["Cult"]], ["The Sixth Sense", 1999, ["Drama", "Mystery", "Thriller"], ["Curated"]], ["The Thirteenth Floor", 1999, ["Mystery", "Sci-Fi", "Thriller"], ["Cult"]], ["eXistenZ", 1999, ["Horror", "Sci-Fi", "Thriller"], ["Cult"]], ["American Psycho", 2000, ["Crime", "Drama", "Horror"], ["Curated"]], ["Gladiator", 2000, ["Action", "Adventure", "Drama"], ["Curated"]], ["Memento", 2000, ["Mystery", "Thriller"], ["Curated"]], ["Snatch", 2000, ["Comedy", "Crime"], ["Curated"]], ["A.I. Artificial Intelligence", 2001, ["Drama", "Sci-Fi"], ["Classic", "AI & Robots"]], ["Black Hawk Down", 2001, ["Action", "Drama", "War"], ["Curated"]], ["Donnie Darko", 2001, ["Drama", "Mystery", "Sci-Fi"], ["Curated"]], ["Frailty", 2001, ["Crime", "Drama", "Thriller"], ["Cult"]], ["Jeepers Creepers", 2001, ["Horror", "Mystery"], ["Cult", "Creature Feature"]], ["Session 9", 2001, ["Drama", "Horror", "Mystery"], ["Cult"]], ["The Lord of the Rings: The Fellowship of the Ring", 2001, ["Action", "Adventure", "Fantasy"], ["Curated"]], ["Training Day", 2001, ["Crime", "Drama", "Thriller"], ["Curated"]], ["28 Days Later", 2002, ["Drama", "Horror", "Sci-Fi"], ["Curated"]], ["City of God", 2002, ["Crime", "Drama"], ["Curated"]], ["Signs", 2002, ["Drama", "Mystery", "Sci-Fi"], ["Hit", "Aliens"]], ["The Bourne Identity", 2002, ["Action", "Mystery", "Thriller"], ["Curated"]], ["The Ring", 2002, ["Horror", "Mystery"], ["Curated"]], ["Dreamcatcher", 2003, ["Drama", "Horror", "Sci-Fi"], ["Cult", "Stephen King"]], ["Final Destination 2", 2003, ["Horror", "Thriller"], ["Hit"]], ["Identity", 2003, ["Mystery", "Thriller"], ["Cult"]], ["Kill Bill: Vol. 1", 2003, ["Action", "Crime", "Thriller"], ["Curated"]], ["Oldboy", 2003, ["Action", "Drama", "Mystery", "Thriller"], ["Curated"]], ["Pirates of the Caribbean: The Curse of the Black Pearl", 2003, ["Action", "Adventure", "Fantasy"], ["Curated"]], ["The Lord of the Rings: The Return of the King", 2003, ["Action", "Adventure", "Fantasy"], ["Curated"]], ["The Texas Chainsaw Massacre", 2003, ["Horror", "Thriller"], ["Remake", "Slasher"]], ["Wrong Turn", 2003, ["Horror", "Thriller"], ["Cult"]], ["Collateral", 2004, ["Action", "Crime", "Thriller"], ["Curated"]], ["I, Robot", 2004, ["Action", "Mystery", "Sci-Fi"], ["Hit", "AI & Robots"]], ["Saw", 2004, ["Horror", "Mystery", "Thriller"], ["Curated"]], ["Shaun of the Dead", 2004, ["Comedy", "Horror"], ["Curated"]], ["The Incredibles", 2004, ["Action", "Adventure", "Animation"], ["Curated"]], ["The Machinist", 2004, ["Drama", "Thriller"], ["Cult"]], ["Batman Begins", 2005, ["Action", "Crime", "Drama"], ["Curated"]], ["Sin City", 2005, ["Crime", "Thriller"], ["Curated"]], ["The Descent", 2005, ["Adventure", "Horror", "Thriller"], ["Curated", "Cult", "Creature Feature"]], ["V for Vendetta", 2005, ["Action", "Drama", "Sci-Fi"], ["Curated"]], ["Casino Royale", 2006, ["Action", "Adventure", "Thriller"], ["Curated"]], ["Children of Men", 2006, ["Action", "Drama", "Sci-Fi"], ["Curated"]], ["Pan's Labyrinth", 2006, ["Drama", "Fantasy", "War"], ["Curated"]], ["The Departed", 2006, ["Crime", "Drama", "Thriller"], ["Curated"]], ["The Hills Have Eyes", 2006, ["Horror", "Thriller"], ["Remake"]], ["No Country for Old Men", 2007, ["Crime", "Drama", "Thriller"], ["Curated"]], ["The Bourne Ultimatum", 2007, ["Action", "Mystery", "Thriller"], ["Curated"]], ["The Mist", 2007, ["Horror", "Sci-Fi", "Thriller"], ["Cult", "Stephen King"]], ["There Will Be Blood", 2007, ["Drama"], ["Curated"]], ["Zodiac", 2007, ["Crime", "Drama", "Mystery"], ["Curated"]], ["Iron Man", 2008, ["Action", "Adventure", "Sci-Fi"], ["Curated"]], ["Taken", 2008, ["Action", "Crime", "Thriller"], ["Curated"]], ["The Dark Knight", 2008, ["Action", "Crime", "Drama"], ["Curated"]], ["The Strangers", 2008, ["Horror", "Mystery", "Thriller"], ["Curated"]], ["District 9", 2009, ["Action", "Sci-Fi", "Thriller"], ["Curated", "Classic", "Aliens"]], ["Inglourious Basterds", 2009, ["Adventure", "Drama", "War"], ["Curated"]], ["Moon", 2009, ["Drama", "Mystery", "Sci-Fi"], ["Curated"]], ["The Fourth Kind", 2009, ["Horror", "Mystery", "Sci-Fi"], ["Cult", "Aliens"]], ["The Hangover", 2009, ["Comedy"], ["Curated"]], ["Triangle", 2009, ["Fantasy", "Mystery", "Sci-Fi", "Thriller"], ["Cult"]], ["Black Swan", 2010, ["Drama", "Thriller"], ["Curated"]], ["Inception", 2010, ["Action", "Adventure", "Sci-Fi", "Thriller"], ["Curated"]], ["Shutter Island", 2010, ["Drama", "Mystery", "Thriller"], ["Curated"]], ["The Town", 2010, ["Crime", "Drama", "Thriller"], ["Curated"]], ["Tron: Legacy", 2010, ["Action", "Adventure", "Sci-Fi"], ["Hit", "AI & Robots"]], ["Attack the Block", 2011, ["Action", "Comedy", "Sci-Fi"], ["Cult", "Aliens"]], ["Contagion", 2011, ["Drama", "Thriller"], ["Curated"]], ["Drive", 2011, ["Action", "Drama", "Thriller"], ["Curated"]], ["Super 8", 2011, ["Mystery", "Sci-Fi", "Thriller"], ["Creature Feature", "Coming of Age"]], ["The Cabin in the Woods", 2011, ["Comedy", "Horror"], ["Curated"]], ["The Raid", 2011, ["Action", "Crime", "Thriller"], ["Curated"]], ["Django Unchained", 2012, ["Drama", "Western"], ["Curated"]], ["Looper", 2012, ["Action", "Drama", "Sci-Fi"], ["Curated"]], ["Skyfall", 2012, ["Action", "Adventure", "Thriller"], ["Curated"]], ["The Avengers", 2012, ["Action", "Adventure", "Sci-Fi"], ["Curated"]], ["Blue Ruin", 2013, ["Crime", "Drama", "Thriller"], ["Hidden Gem"]], ["Coherence", 2013, ["Drama", "Mystery", "Sci-Fi"], ["Hidden Gem"]], ["Dark Skies", 2013, ["Horror", "Sci-Fi", "Thriller"], ["Cult", "Aliens"]], ["Gravity", 2013, ["Drama", "Sci-Fi", "Thriller"], ["Curated"]], ["Prisoners", 2013, ["Crime", "Drama", "Mystery", "Thriller"], ["Curated"]], ["The Conjuring", 2013, ["Horror", "Mystery", "Thriller"], ["Curated"]], ["The World's End", 2013, ["Action", "Comedy", "Sci-Fi"], ["Cult", "Aliens"]], ["World War Z", 2013, ["Action", "Adventure", "Horror"], ["Curated"]], ["Edge of Tomorrow", 2014, ["Action", "Adventure", "Sci-Fi"], ["Hit", "Aliens"]], ["Ex Machina", 2014, ["Drama", "Sci-Fi", "Thriller"], ["Classic", "AI & Robots"]], ["Gone Girl", 2014, ["Drama", "Mystery", "Thriller"], ["Curated"]], ["Interstellar", 2014, ["Adventure", "Drama", "Sci-Fi"], ["Curated"]], ["John Wick", 2014, ["Action", "Crime", "Thriller"], ["Curated"]], ["The Babadook", 2014, ["Drama", "Horror"], ["Curated"]], ["The Guest", 2014, ["Action", "Mystery", "Thriller"], ["Cult"]], ["Bone Tomahawk", 2015, ["Drama", "Horror", "Western"], ["Cult"]], ["Green Room", 2015, ["Crime", "Horror", "Thriller"], ["Cult"]], ["It Follows", 2015, ["Horror", "Mystery", "Thriller"], ["Curated"]], ["Mad Max: Fury Road", 2015, ["Action", "Adventure", "Sci-Fi"], ["Curated"]], ["Sicario", 2015, ["Action", "Crime", "Drama", "Thriller"], ["Curated"]], ["The Gift", 2015, ["Drama", "Mystery", "Thriller"], ["Hidden Gem"]], ["The Invitation", 2015, ["Drama", "Mystery", "Thriller"], ["Hidden Gem"]], ["The Revenant", 2015, ["Action", "Adventure", "Drama"], ["Curated"]], ["Arrival", 2016, ["Drama", "Mystery", "Sci-Fi"], ["Curated"]], ["Don't Breathe", 2016, ["Crime", "Horror", "Thriller"], ["Curated"]], ["The Nice Guys", 2016, ["Action", "Comedy", "Crime"], ["Curated"]], ["Train to Busan", 2016, ["Action", "Horror", "Thriller"], ["Curated"]], ["Baby Driver", 2017, ["Action", "Crime", "Drama"], ["Curated"]], ["Blade Runner 2049", 2017, ["Drama", "Mystery", "Sci-Fi"], ["Curated"]], ["Brawl in Cell Block 99", 2017, ["Action", "Crime", "Thriller"], ["Cult"]], ["Get Out", 2017, ["Horror", "Mystery", "Thriller"], ["Curated"]], ["Logan", 2017, ["Action", "Drama", "Sci-Fi"], ["Curated"]], ["A Quiet Place", 2018, ["Drama", "Horror", "Sci-Fi"], ["Curated"]], ["Annihilation", 2018, ["Adventure", "Drama", "Horror", "Sci-Fi"], ["Cult", "Aliens"]], ["Dragged Across Concrete", 2018, ["Action", "Crime", "Drama"], ["Cult"]], ["Hereditary", 2018, ["Drama", "Horror", "Mystery"], ["Curated"]], ["Mission: Impossible – Fallout", 2018, ["Action", "Adventure", "Thriller"], ["Curated"]], ["Upgrade", 2018, ["Action", "Horror", "Sci-Fi"], ["Curated", "Cult", "AI & Robots"]], ["Color Out of Space", 2019, ["Horror", "Mystery", "Sci-Fi"], ["Cult", "Aliens"]], ["Ford v Ferrari", 2019, ["Action", "Biography", "Drama"], ["Curated"]], ["Joker", 2019, ["Crime", "Drama", "Thriller"], ["Curated"]], ["Once Upon a Time in Hollywood", 2019, ["Comedy", "Drama"], ["Curated"]], ["Parasite", 2019, ["Drama", "Thriller"], ["Curated"]], ["Ready or Not", 2019, ["Action", "Comedy", "Horror"], ["Cult"]], ["The Vast of Night", 2019, ["Drama", "Mystery", "Sci-Fi"], ["Hidden Gem", "Aliens"]], ["Extraction", 2020, ["Action", "Thriller"], ["Curated"]], ["Freaky", 2020, ["Comedy", "Horror", "Thriller"], ["Cult", "Slasher"]], ["Love and Monsters", 2020, ["Action", "Adventure", "Comedy"], ["Cult", "Creature Feature"]], ["Palm Springs", 2020, ["Comedy", "Fantasy", "Romance"], ["Hit"]], ["Possessor", 2020, ["Horror", "Sci-Fi", "Thriller"], ["Cult"]], ["Sound of Metal", 2020, ["Drama"], ["Curated"]], ["Sputnik", 2020, ["Drama", "Horror", "Sci-Fi"], ["Hidden Gem", "Aliens"]], ["Tenet", 2020, ["Action", "Sci-Fi", "Thriller"], ["Curated"]], ["The Empty Man", 2020, ["Drama", "Horror", "Mystery"], ["Cult"]], ["The Hunt", 2020, ["Action", "Horror", "Thriller"], ["Curated", "Cult"]], ["The Invisible Man", 2020, ["Horror", "Mystery", "Sci-Fi"], ["Curated"]], ["The Kid Detective", 2020, ["Comedy", "Drama", "Mystery"], ["Hidden Gem"]], ["The Trial of the Chicago 7", 2020, ["Drama", "History"], ["Curated"]], ["Underwater", 2020, ["Action", "Horror", "Sci-Fi"], ["Cult", "Creature Feature"]], ["M3GAN", 2022, ["Horror", "Sci-Fi", "Thriller"], ["Hit", "AI & Robots"]]];
+const $=id=>document.getElementById(id);
+const from=$('from'),to=$('to'),genre=$('genre'),tag=$('tag'),sourceMode=$('sourceMode');
+const CURRENT_YEAR=2026;
+for(let y=1970;y<=CURRENT_YEAR;y++){from.add(new Option(y,y));to.add(new Option(y,y));}
+from.value=1970;to.value=CURRENT_YEAR;
+const genres=[...new Set(movies.flatMap(m=>m[2]))].sort();
+const tags=[...new Set(movies.flatMap(m=>m[3]))].filter(x=>x!=='Curated').sort();
+genre.add(new Option('All genres','all'));genres.forEach(x=>genre.add(new Option(x,x)));
+tag.add(new Option('All shelves','all'));tags.forEach(x=>tag.add(new Option(x,x)));
+
+let shown=new Set(), history=[], historyIndex=-1, metadataCache={};
+
+function keyOf(m){return m[0]+'|'+m[1]}
+function pool(){
+  const a=+from.value,b=+to.value,g=genre.value,t=tag.value;
+  return movies.filter(m=>m[1]>=a&&m[1]<=b&&(g==='all'||m[2].includes(g))&&(t==='all'||m[3].includes(t)));
+}
+function updateCount(){
+  if(sourceMode.value==='smiles'){
+    const p=pool(),remaining=p.filter(m=>!shown.has(keyOf(m))).length;
+    $('count').textContent=`${p.length} matching curated films • ${remaining} not yet shown • ${movies.length} guaranteed titles`;
+  }else{
+    const names={quality:'Quality Selection',cult:'Cult & B-Grade',hits:'Popular Hits'};
+    $('count').textContent=`${names[sourceMode.value]} • thousands of eligible TMDb films from ${from.value}–${to.value} • recent picks will not repeat`;
+  }
+}
+const tmdbGenreIds={
+  Action:28,Adventure:12,Animation:16,Comedy:35,Crime:80,Documentary:99,Drama:18,
+  Family:10751,Fantasy:14,History:36,Horror:27,Music:10402,Mystery:9648,Romance:10749,
+  'Sci-Fi':878,Thriller:53,War:10752,Western:37
+};
+
+const themeKeywordSearch={
+  'AI & Robots':'artificial intelligence robot',
+  'Aliens':'alien extraterrestrial',
+  'B-Grade':'b movie',
+  'Classic':'classic',
+  'Coming of Age':'coming of age',
+  'Creature Feature':'monster creature',
+  'Cult':'cult film',
+  'Hidden Gem':'independent film',
+  'Post Apocalypse':'post-apocalyptic',
+  'Remake':'remake',
+  'Slasher':'slasher',
+  'Space':'space',
+  'Stephen King':'stephen king',
+  'Supernatural':'supernatural',
+  'Teen':'teen movie',
+  'Vampires':'vampire',
+  'Zombies':'zombie'
+};
+const keywordCache={};
+
+async function keywordIdsForTheme(theme,api){
+  if(!theme || theme==='all') return '';
+  if(keywordCache[theme]) return keywordCache[theme];
+  const query=themeKeywordSearch[theme]||theme;
+  const url='https://api.themoviedb.org/3/search/keyword?api_key='+
+    encodeURIComponent(api)+'&query='+encodeURIComponent(query);
+  const r=await fetch(url),d=await r.json();
+  if(!r.ok) throw new Error(d.status_message||'TMDb shelf search failed');
+  const words=query.toLowerCase().split(/\s+/).filter(Boolean);
+  const ranked=(d.results||[]).sort((a,b)=>{
+    const an=a.name.toLowerCase(),bn=b.name.toLowerCase();
+    const as=words.reduce((n,w)=>n+(an.includes(w)?1:0),0);
+    const bs=words.reduce((n,w)=>n+(bn.includes(w)?1:0),0);
+    return bs-as;
+  });
+  const ids=ranked.slice(0,4).map(x=>x.id).join('|');
+  keywordCache[theme]=ids;
+  return ids;
+}
+
+async function discoverRandom(){
+  const api=localStorage.getItem('tmdbApiKey');
+  if(!api){
+    $('posterStatus').textContent='The wider TMDb library needs your API key. Smiles Curated still works without it.';
+    return null;
+  }
+  const a=+from.value,b=+to.value,g=genre.value,t=tag.value,mode=sourceMode.value;
+  const genreId=tmdbGenreIds[g]||'';
+  const keywordIds=await keywordIdsForTheme(t,api);
+  let voteMin=80, ratingMin=5.6, sort='popularity.desc';
+  if(mode==='quality'){voteMin=120;ratingMin=6.0;sort='vote_average.desc';}
+  if(mode==='hits'){voteMin=350;ratingMin=5.5;sort='popularity.desc';}
+  if(mode==='cult'){voteMin=20;ratingMin=4.5;sort='popularity.desc';}
+  const yearSpan=Math.max(1,b-a+1);
+  const randomStart=a+Math.floor(Math.random()*yearSpan);
+  const endYear=Math.min(b,randomStart+Math.max(1,Math.floor(yearSpan/4)));
+  const params=new URLSearchParams({
+    api_key:api,language:'en-US',include_adult:'false',include_video:'false',
+    'primary_release_date.gte':`${randomStart}-01-01`,
+    'primary_release_date.lte':endYear===CURRENT_YEAR ? new Date().toISOString().slice(0,10) : `${endYear}-12-31`,
+    'vote_count.gte':String(voteMin),'vote_average.gte':String(ratingMin),
+    sort_by:sort,page:String(1+Math.floor(Math.random()*12))
+  });
+  if(genreId)params.set('with_genres',genreId);
+  if(keywordIds)params.set('with_keywords',keywordIds);
+  if(mode==='cult'){
+    params.set('vote_count.lte','1800');
+    params.set('with_original_language','en');
+  }
+  const r=await fetch('https://api.themoviedb.org/3/discover/movie?'+params.toString());
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.status_message||'TMDb discovery failed');
+  let candidates=(d.results||[]).filter(x=>x.poster_path&&x.release_date&&!shown.has('tmdb|'+x.id));
+  if(!candidates.length){
+    params.set('page','1');
+    const rr=await fetch('https://api.themoviedb.org/3/discover/movie?'+params.toString());
+    const dd=await rr.json();
+    candidates=(dd.results||[]).filter(x=>x.poster_path&&x.release_date&&!shown.has('tmdb|'+x.id));
+  }
+  if(!candidates.length)return null;
+  const dmovie=candidates[Math.floor(Math.random()*candidates.length)];
+  const genresForMovie=Object.entries(tmdbGenreIds).filter(([,id])=>(dmovie.genre_ids||[]).includes(id)).map(([name])=>name);
+  const tags=[];
+  if(mode==='cult')tags.push('Cult / B-Grade Pool');
+  if(mode==='quality')tags.push('Quality Selection');
+  if(mode==='hits')tags.push('Popular Hit');
+  if(t!=='all')tags.push(t);
+  return [dmovie.title,Number((dmovie.release_date||'0000').slice(0,4)),genresForMovie,tags,{
+    id:dmovie.id,poster_path:dmovie.poster_path,vote_average:dmovie.vote_average,overview:dmovie.overview
+  }];
+}
+async function tmdbData(m){
+  if(m[4])return m[4];
+  const k=keyOf(m); if(metadataCache[k])return metadataCache[k];
+  const api=localStorage.getItem('tmdbApiKey'); if(!api)return null;
+  const u='https://api.themoviedb.org/3/search/movie?api_key='+encodeURIComponent(api)+'&query='+encodeURIComponent(m[0])+'&primary_release_year='+m[1]+'&include_adult=false&language=en-US';
+  const r=await fetch(u),d=await r.json(); if(!r.ok)throw new Error(d.status_message||'TMDb request failed');
+  const hit=(d.results||[]).find(x=>x.poster_path)||d.results?.[0]||null;
+  metadataCache[k]=hit; return hit;
+}
+async function render(m,addToHistory=true){
+  if(!m)return;
+  if(addToHistory){
+    if(historyIndex<history.length-1) history=history.slice(0,historyIndex+1);
+    history.push(m); historyIndex=history.length-1;
+  }
+  shown.add(m[4]?.id ? 'tmdb|'+m[4].id : keyOf(m));
+  $('title').textContent=m[0]; $('year').textContent=m[1];
+  $('meta').textContent=m[2].join(' / ');
+  $('badges').innerHTML=m[3].filter(x=>x!=='Curated').map(x=>`<span class="badge">${x}</span>`).join('');
+  $('fallback').innerHTML=m[0]+'<small>'+m[1]+'</small>';
+  $('poster').style.display='none'; $('fallback').style.display='block';
+  $('rating').textContent=''; $('overview').textContent='Loading movie information…';
+
+  try{
+    const d=await tmdbData(m);
+    if(d){
+      if(d.poster_path){
+        $('poster').src='https://image.tmdb.org/t/p/w500'+d.poster_path;
+        $('poster').onload=()=>{$('poster').style.display='block';$('fallback').style.display='none'};
+      }
+      $('rating').textContent=d.vote_average ? `★ ${d.vote_average.toFixed(1)} / 10 TMDb` : '';
+      $('overview').textContent=d.overview || 'A Smiles Selections curated pick.';
+    } else {
+      $('overview').textContent='A Smiles Selections curated pick. Enable TMDb below for the official poster, rating and synopsis.';
+    }
+  }catch(e){
+    $('overview').textContent='A Smiles Selections curated pick.';
+    $('posterStatus').textContent='TMDb problem: '+e.message;
+  }
+  renderRecent(); updateCount();
+}
+async function pick(){
+  if(sourceMode.value!=='smiles'){
+    try{
+      $('overview').textContent='Searching the wider Smiles Selections video store…';
+      const m=await discoverRandom();
+      if(!m){
+        sourceMode.value='smiles';
+        updateCount();
+        const p=pool();
+        const u=p.filter(x=>!shown.has(keyOf(x)));
+        const fallbackPool=u.length?u:p;
+        if(fallbackPool.length) await render(fallbackPool[Math.floor(Math.random()*fallbackPool.length)],true);
+        return;
+      }
+      await render(m,true);
+    }catch(e){alert('TMDb discovery problem: '+e.message);}
+    return;
+  }
+  let p=pool(); if(!p.length){alert('No films match those filters.');return;}
+  let u=p.filter(m=>!shown.has(keyOf(m)));
+  if(!u.length){p.forEach(m=>shown.delete(keyOf(m)));u=p;}
+  render(u[Math.floor(Math.random()*u.length)],true);
+}
+function goPrevious(){
+  if(historyIndex>0){historyIndex--;render(history[historyIndex],false);}
+}
+function goNext(){
+  if(historyIndex<history.length-1){historyIndex++;render(history[historyIndex],false);}
+}
+async function renderRecent(){
+  const recent=[...history].reverse().slice(0,6);
+  $('recentStrip').innerHTML='';
+  for(const m of recent){
+    const card=document.createElement('div');card.className='recent-card';
+    const thumb=document.createElement('div');thumb.className='recent-thumb';thumb.textContent=m[0];
+    const name=document.createElement('div');name.className='recent-name';name.textContent=m[0];
+    const yr=document.createElement('div');yr.className='recent-year';yr.textContent=m[1];
+    card.append(thumb,name,yr);card.onclick=()=>{historyIndex=history.indexOf(m);render(m,false)};
+    $('recentStrip').appendChild(card);
+    try{const d=await tmdbData(m);if(d?.poster_path)thumb.innerHTML=`<img src="https://image.tmdb.org/t/p/w185${d.poster_path}" alt="">`;}catch{}
+  }
+}
+function setDecade(v){
+  if(v==='all'){from.value=1970;to.value=CURRENT_YEAR;}
+  else{from.value=v;to.value=Math.min(+v+9,CURRENT_YEAR);}
+  updateCount();
+}
+document.querySelectorAll('.decade-btn').forEach(b=>b.onclick=()=>setDecade(b.dataset.decade));
+document.querySelectorAll('.quick-btn').forEach(b=>b.onclick=()=>{
+  const q=b.dataset.q;
+
+  // Every quick shelf starts clean so old filters cannot leak into the next pick.
+  sourceMode.value='quality';
+  genre.value='all';
+  tag.value='all';
+  from.value=1970;
+  to.value=CURRENT_YEAR;
+
+  if(q==='80horror'){
+    from.value=1980; to.value=1989; genre.value='Horror';
+  }else if(q==='creature'){
+    genre.value='Horror'; tag.value='Creature Feature';
+  }else if(q==='scifi'){
+    genre.value='Sci-Fi';
+  }else if(q==='king'){
+    genre.value='Horror'; tag.value='Stephen King';
+  }else if(q==='action'){
+    genre.value='Action';
+  }else if(q==='teen'){
+    from.value=1980; to.value=1989; tag.value='Teen';
+  }else if(q==='cult'){
+    sourceMode.value='cult'; tag.value='Cult';
+  }else if(q==='hidden'){
+    sourceMode.value='quality'; tag.value='Hidden Gem';
+  }
+
+  updateCount();
+  pick();
+});
+$('pick').onclick=pick;$('pickSide').onclick=pick;
+$('previous').onclick=goPrevious;$('next').onclick=goNext;
+$('clearHistory').onclick=()=>{history=[];historyIndex=-1;renderRecent();};
+$('resetFilters').onclick=()=>{sourceMode.value='quality';from.value=1970;to.value=CURRENT_YEAR;genre.value='all';tag.value='all';updateCount();};
+[from,to,genre,tag].forEach(x=>x.onchange=updateCount);
+sourceMode.onchange=()=>{
+  updateCount();
+  if(sourceMode.value!=='smiles'&&!localStorage.getItem('tmdbApiKey')){
+    $('posterStatus').textContent='Save your TMDb API key below to use the thousands library. The built-in Smiles Curated library works immediately.';
+  }
+};
+$('saveKey').onclick=()=>{const k=$('tmdbKey').value.trim();if(!k){$('posterStatus').textContent='No key entered.';return;}localStorage.setItem('tmdbApiKey',k);$('posterStatus').textContent='TMDb artwork and information enabled on this browser.';if(historyIndex>=0)render(history[historyIndex],false);};
+$('clearKey').onclick=()=>{localStorage.removeItem('tmdbApiKey');$('tmdbKey').value='';$('posterStatus').textContent='TMDb key removed.';};
+$('tmdbKey').value=localStorage.getItem('tmdbApiKey')||'';
+$('posterStatus').textContent=localStorage.getItem('tmdbApiKey')?'TMDb artwork is enabled in this browser.':'TMDb is optional: the 542 built-in movies work now; save the key here for posters and the thousands library.';
+updateCount();
+setTimeout(()=>pick(),100);
+</script>
+</body>
+</html>
